@@ -1,57 +1,278 @@
 <!DOCTYPE html>
-<html lang="pt-BR"> 
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-wideth, initial-scale=1.0">
-    <title>Painel de Desenvolvimento Pessoal</title>
-
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Desenvolvimento Pessoal</title>
+  <!-- Ordem obrigatória: primeiro o reset, depois os estilos principais -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <header>
+  <!-- Cabeçalho e Barra de Navegação Sticky com Flexbox -->
+  <header class="cabecalho">
+    <div class="container nav-container">
+      <div class="marca">
+        <span class="logo-icone" aria-hidden="true">⚡</span>
         <h1>Painel de Desenvolvimento Pessoal</h1>
-        <p>Organize seus hábitos, tarefas, metas e reflexões em um só lugar.</p>
-    </header>
+      </div>
 
-<main>
+      <!-- Botão Hambúrguer (estrutura visual para mobile) -->
+      <button type="button" id="btn-menu-mobile" class="btn-hamburguer" aria-label="Abrir menu de navegação" aria-expanded="false">
+        <span class="linha-hamburguer"></span>
+        <span class="linha-hamburguer"></span>
+        <span class="linha-hamburguer"></span>
+      </button>
 
-    <section id="progresso-geral">
-        <h2>Resumo do Dia</h2>
-        <p>Progresso diário: 0%</p>
-    <progress value="0" max="100">0%</progress>
-    </section>
-
-    <section id="Hábitos">
-        <h2>Hábitos Diários</h2>
-        <ul id="lista-habitos">
-            <li>Beber 2L de água</li>
-            <li>Estudar programação por 1 hora</li>
-            <li>Fazer atividade física</li>
-            <li>Leitura da bíblia</li>
+      <nav class="navbar" aria-label="Navegação principal">
+        <ul class="nav-lista">
+          <li><a href="#resumo" class="nav-link ativo">Resumo</a></li>
+          <li><a href="#tarefas" class="nav-link">Tarefas</a></li>
+          <li><a href="#metas" class="nav-link">Metas</a></li>
+          <!-- Dropdown funcional via :hover -->
+          <li class="dropdown">
+            <a href="#recursos" class="nav-link">Recursos ▾</a>
+            <ul class="dropdown-menu">
+              <li><a href="#habitos">Hábitos Diários</a></li>
+              <li><a href="#midia-foco">Áudio de Foco</a></li>
+              <li><a href="https://developer.mozilla.org/pt-BR/" target="_blank" rel="noopener noreferrer">Docs MDN ↗</a></li>
+            </ul>
+          </li>
         </ul>
-    </section>
+      </nav>
+    </div>
+  </header>
 
-    <section id="Tarefas">
-        <h2>Tarefas Principais</h2>
-        <form id="form-tarefa">
-            <label for="nova-tarefa">Nova Tarefa:</label>
-            <input type="text" id="nova-tarefa" placeholder="Digite uma nova tarefa aqui" required>
-            <button type="submit">Adicionar</button>
+  <main class="container principal">
+    <p class="subtitulo-pagina">Organize seus hábitos, tarefas, metas e reflexões diárias em um só lugar.</p>
+
+    <!-- Grid Principal do Painel -->
+    <div class="painel-grid">
+
+      <!-- Seção 1: Resumo Dinâmico e Gráfico SVG Responsivo -->
+      <section id="resumo" class="card">
+        <h2>Resumo do Dia</h2>
+        <div class="resumo-conteudo">
+          <!-- Gráfico em SVG ligado ao tema com comportamento responsivo -->
+          <div class="grafico-svg-wrapper">
+            <svg viewBox="0 0 120 120" class="grafico-anel" role="img" aria-label="Gráfico circular de progresso diário">
+              <circle class="anel-fundo" cx="60" cy="60" r="50"></circle>
+              <circle id="anel-progresso" class="anel-valor" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+              <text id="texto-percentual-svg" x="60" y="65" text-anchor="middle" class="anel-texto">0%</text>
+            </svg>
+          </div>
+
+          <!-- Resumo atualizado dinamicamente pelo JS com aria-live -->
+          <div class="resumo-dados" aria-live="polite">
+            <p id="resumo-texto">Carregando progresso...</p>
+            <ul id="lista-estatisticas" class="lista-simples">
+              <li>Total de atividades: <strong id="stat-total">0</strong></li>
+              <li>Concluídas hoje: <strong id="stat-concluidas">0</strong></li>
+              <li>Pendentes: <strong id="stat-pendentes">0</strong></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Seção 2: Formulário de Cadastro Completo (4+ campos, fieldset, legend, required, min/max) -->
+      <section id="cadastro" class="card">
+        <h2>Nova Atividade ou Hábito</h2>
+        <form id="form-atividade" class="formulario">
+          <fieldset>
+            <legend>Detalhes do Registro</legend>
+
+            <div class="campo-grupo">
+              <label for="titulo-item">Título da atividade *</label>
+              <input type="text" id="titulo-item" name="titulo" placeholder="Ex: Estudar JavaScript por 1h" required minlength="3">
+            </div>
+
+            <div class="campo-linha">
+              <div class="campo-grupo">
+                <label for="categoria-item">Categoria *</label>
+                <select id="categoria-item" name="categoria" required>
+                  <option value="Estudos">Estudos</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Carreira">Carreira</option>
+                  <option value="Bem-estar">Bem-estar</option>
+                </select>
+              </div>
+
+              <div class="campo-grupo">
+                <label for="pontos-item">Meta de pontos (1 a 100) *</label>
+                <input type="number" id="pontos-item" name="pontos" min="1" max="100" value="20" required>
+              </div>
+            </div>
+
+            <div class="campo-grupo">
+              <label for="prioridade-item">Prioridade</label>
+              <select id="prioridade-item" name="prioridade">
+                <option value="Alta">Alta</option>
+                <option value="Média" selected>Média</option>
+                <option value="Baixa">Baixa</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primario">Adicionar ao Painel</button>
+          </fieldset>
         </form>
-        <ul id="lista-tarefas"></ul>
-    </section>
+      </section>
 
-    <section id="Reflexões">
-        <h2>Gratidões e Reflexões</h2>
-        <label for="texto-reflexao">Registro de hoje:</label>
-        <textarea id="texto-reflexao" rows="4" placeholder="Escreva aqui algo bom do seu dia"></textarea>
-    </section>
+      <!-- Seção 3: Lista Interativa Gerenciada via JavaScript (Busca, Filtro e Delegação) -->
+      <section id="tarefas" class="card card-largo">
+        <div class="cabecalho-secao">
+          <h2>Atividades e Hábitos</h2>
+          <button type="button" id="btn-alternar-dicas" class="btn-secundario" aria-expanded="false" aria-controls="painel-dicas">
+            Mostrar Dicas de Foco
+          </button>
+        </div>
 
-</main>
-<footer>
-    <p>Projeto Integrador - Desenvolvimento Front-End para Web</p>
-</footer>
-<script src="js/script.js"></script>
+        <!-- Painel expansível controlado por teclado e aria-expanded -->
+        <div id="painel-dicas" class="box-dicas" hidden>
+          <p><strong>Dica prática:</strong> Priorize tarefas de categoria <em>Estudos</em> e <em>Carreira</em> nos blocos de maior energia do seu dia.</p>
+        </div>
+
+        <!-- Barra de Busca e Filtro -->
+        <div class="controles-filtro">
+          <div class="campo-grupo">
+            <label for="busca-item">Buscar atividade:</label>
+            <input type="search" id="busca-item" placeholder="Digite para filtrar por nome...">
+          </div>
+          <div class="campo-grupo">
+            <label for="filtro-categoria">Filtrar por categoria:</label>
+            <select id="filtro-categoria">
+              <option value="Todas">Todas as categorias</option>
+              <option value="Estudos">Estudos</option>
+              <option value="Saúde">Saúde</option>
+              <option value="Carreira">Carreira</option>
+              <option value="Bem-estar">Bem-estar</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista renderizada dinamicamente pelo JS (delegação de eventos) -->
+        <ul id="lista-atividades" class="lista-cards"></ul>
+      </section>
+
+      <!-- Seção 4: Tabela de Metas Semanais + Hábitos Fixos -->
+      <section id="metas" class="card">
+        <h2>Metas Semanais</h2>
+        <div class="tabela-wrapper">
+          <table class="tabela-metas">
+            <thead>
+              <tr>
+                <th>Área</th>
+                <th>Meta Semanal</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Desenvolvimento Web</td>
+                <td>Concluir módulos de HTML, CSS e JS</td>
+                <td>Em andamento</td>
+              </tr>
+              <tr>
+                <td>Condicionamento Físico</td>
+                <td>Treinar 5x na semana e manter hidratação</td>
+                <td>Ativo</td>
+              </tr>
+              <tr>
+                <td>Leitura Técnica</td>
+                <td>Ler 30 páginas sobre arquitetura de software</td>
+                <td>Planejado</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Seção 5: Mídia (Áudio e Imagem) + Reflexão -->
+      <section id="midia-foco" class="card">
+        <h2>Ambiente de Foco e Reflexão</h2>
+
+        <figure class="ilustracao-foco">
+          <!-- Imagem SVG local em assets/images para garantir carregamento sem 404 -->
+          <img src="assets/images/foco-banner.svg" alt="Ilustração minimalista representando foco, equilíbrio e evolução contínua nos estudos">
+          <figcaption>Consistência diária constrói grandes resultados.</figcaption>
+        </figure>
+
+        <!-- Mídia: <audio> com 2 formatos de fonte e preload justificado em comentário -->
+        <div class="player-audio">
+          <label for="audio-concentracao">Trilha de Concentração (Ruído Branco / Foco):</label>
+          <!-- preload="none" escolhido para evitar download automático de arquivos de mídia e acelerar o carregamento inicial da página -->
+          <audio id="audio-concentracao" controls preload="none">
+            <source src="assets/audio-foco.ogg" type="audio/ogg">
+            <source src="assets/audio-foco.mp3" type="audio/mpeg">
+            Seu navegador não suporta o elemento de áudio HTML5.
+          </audio>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="texto-reflexao">Gratidão e Reflexão de Hoje:</label>
+          <textarea id="texto-reflexao" rows="3" placeholder="Registre aqui um aprendizado ou conquista do seu dia..."></textarea>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="container rodape-conteudo">
+      <p>Projeto Integrador — Desenvolvimento Front-end para Web | André Vitor</p>
+      <p>
+        Referência:
+        <a href="https://github.com/andrearaujo2003/Projeto-Integrador-Front-End-Andre-Vitor" target="_blank" rel="noopener noreferrer" class="link-externo">
+          Repositório no GitHub
+        </a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Script ligado ao final do body com defer -->
+  <script src="js/script.js" defer></script>
 </body>
 </html>
+css/reset.css
+
+
+css/reset
+/* Reset CSS global com box-sizing: border-box */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Base de 16px padrão do navegador para cálculos proporcionais em rem */
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+ul,
+ol {
+  list-style: none;
+}
